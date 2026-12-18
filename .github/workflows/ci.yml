@@ -49,7 +49,7 @@ jobs:
       - name: Install klaw-gov from klaw-spec@v0.1.0
         run: cargo install --locked --git https://github.com/klaw-lean4/klaw-spec.git --tag v0.1.0 --bin klaw-gov
       - name: Verify klaw-gov
-        run: klaw-gov --help
+        run: klaw-gov sensitive-guard --self-test
 
   kernel-replay:
     runs-on: ubuntu-latest
