@@ -1,0 +1,10 @@
+/target/
+/.klaw-bin/
+/lean/.lake/
+/pilot/.lake/
+*.olean
+*.ilean
+*.trace
+*.log
+.DS_Store
+Thumbs.db

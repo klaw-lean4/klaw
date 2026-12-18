@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT"
+
+echo "[check] 1. bash -n on scripts/"
+for sh in scripts/*.sh; do
+  [ -f "$sh" ] && bash -n "$sh"
+done
+
+echo "[check] 2. Lean banned tokens / opaque / import check"
+if grep -rnE "(^\s*(axiom|opaque)\s+|\b(sorry|admit)\b|implemented_by)" lean/KLawC/ lean/KLawC.lean 2>/dev/null | grep -vE "^[^:]+:[0-9]+:\s*--"; then
+  echo "ERROR: banned Lean token found in lean/" >&2
+  exit 1
+fi
+
+echo "[check] 3. cargo build --locked --workspace"
+cargo build --locked --workspace
+
+echo "[check] 4. cargo test --locked --workspace"
+cargo test --locked --workspace
+
+if command -v node >/dev/null 2>&1 && [ -f tests/test_github_scripts.mjs ]; then
+  echo "[check] 5. node --test tests/test_github_scripts.mjs"
+  node --test tests/test_github_scripts.mjs
+fi
+
+echo "[check] 6. Lean build (lean/)"
+if [ -x scripts/lake_gate.sh ]; then
+  LEAN_LOG="$(mktemp)"
+  bash scripts/lake_gate.sh lean "$LEAN_LOG"
+  rm -f "$LEAN_LOG"
+else
+  (cd lean && lake build)
+fi
+
+echo "[check] 7. Pilot Lean build (pilot/)"
+if [ -d pilot ]; then
+  (cd pilot && lake build)
+fi
+
+echo "CHECK OK"
