@@ -49,9 +49,8 @@ jobs:
       - name: Install klaw-gov from klaw-spec@v0.1.0
         run: cargo install --locked --git https://github.com/klaw-lean4/klaw-spec.git --tag v0.1.0 --bin klaw-gov
       - name: Verify klaw-gov
-        run: printf "{"tool_name":"Bash","tool_input":{"command":"echo ok"}}
-" | klaw-gov sensitive-guard
-
+        run: |+
+          echo '{"tool_name":"Bash","tool_input":{"command":"echo ok"}}' | klaw-gov sensitive-guard
   kernel-replay:
     runs-on: ubuntu-latest
     steps:
